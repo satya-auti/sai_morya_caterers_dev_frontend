@@ -93,6 +93,21 @@ export const routes: Routes = [
         ]
       },
       {
+        path: 'ingredients',
+        canActivate: [roleGuard(['Manager', 'Admin'])],
+        loadComponent: () => import('./ingredients/ingredient-master.component').then((m) => m.IngredientMasterComponent)
+      },
+      {
+        path: 'recipes',
+        canActivate: [roleGuard(['Manager', 'Admin'])],
+        loadComponent: () => import('./recipes/recipe-management.component').then((m) => m.RecipeManagementComponent)
+      },
+      {
+        path: 'kirana/:orderId',
+        canActivate: [roleGuard(['Manager', 'Admin'])],
+        loadComponent: () => import('./kirana/kirana-list.component').then((m) => m.KiranaListComponent)
+      },
+      {
         path: 'profile',
         loadComponent: () => import('./authentication/profile/profile.component').then((m) => m.ProfileComponent)
       },

@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -18,7 +19,7 @@ import { MEAL_TYPE_LABELS } from '../core/models/catering.models';
 @Component({
   selector: 'smc-order-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule, MatFormFieldModule, MatSelectModule, MatInputModule],
+  imports: [CommonModule, RouterLink, FormsModule, MatButtonModule, MatFormFieldModule, MatSelectModule, MatInputModule],
   template: `
     @if (order(); as o) {
       <div class="smc-card p-4 mb-4">
@@ -28,6 +29,9 @@ import { MEAL_TYPE_LABELS } from '../core/models/catering.models';
             <span class="text-muted small">{{ o.orderNumber }} • {{ o.functionTypeName }}</span>
           </div>
           <div class="d-flex gap-2 flex-wrap">
+            @if (isStaff) {
+              <a mat-flat-button class="smc-btn-secondary" [routerLink]="['/kirana', o.id]">Kirana List</a>
+            }
             <button mat-stroked-button color="primary" (click)="downloadPdf()">Download PDF</button>
             <a mat-stroked-button color="accent" [href]="whatsAppUrl()" target="_blank" rel="noopener">Share on WhatsApp</a>
           </div>

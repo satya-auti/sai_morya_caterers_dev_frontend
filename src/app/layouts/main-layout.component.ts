@@ -134,6 +134,8 @@ export class MainLayoutComponent {
     { label: 'Quotations', icon: 'request_quote', route: '/quotations', roles: ['Customer', 'Manager', 'Admin'] },
     { label: 'Orders', icon: 'assignment_turned_in', route: '/orders', roles: ['Customer', 'Manager', 'Admin'] },
     { label: 'Menu & Packages', icon: 'restaurant_menu', route: '/menus', roles: ['Customer', 'Manager', 'Admin'] },
+    { label: 'Ingredients', icon: 'kitchen', route: '/ingredients', roles: ['Manager', 'Admin'] },
+    { label: 'Recipes', icon: 'menu_book', route: '/recipes', roles: ['Manager', 'Admin'] },
     { label: 'User Management', icon: 'manage_accounts', route: '/settings/users', roles: ['Admin'] },
     { label: 'My Profile', icon: 'person', route: '/profile', roles: ['Customer', 'Manager', 'Employee', 'Admin'] }
   ];
