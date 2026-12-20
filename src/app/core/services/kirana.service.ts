@@ -77,6 +77,31 @@ export interface KiranaListDetailDto {
   items: KiranaListItemDto[];
 }
 
+export interface CustomerKiranaExportDto {
+  orderNumber: string;
+  functionName: string;
+  functionStartDate: string;
+  functionEndDate: string;
+  expectedTotalGuests: number;
+  customerName: string;
+  customerMobile: string;
+  eventAddress: string;
+  catererName: string;
+  catererMobile: string;
+  mealMenus: {
+    mealDate: string;
+    mealType: number;
+    expectedGuests: number;
+    menuItems: string[];
+  }[];
+  items: {
+    ingredientName: string;
+    marathiName?: string;
+    quantity: number;
+    unit: number;
+  }[];
+}
+
 export const INGREDIENT_CATEGORY_LABELS: Record<number, string> = {
   1: 'Rice',
   2: 'Wheat & Flour',
@@ -173,5 +198,15 @@ export class KiranaService {
       params: new HttpParams().set('includeFinancials', includeFinancials),
       responseType: 'blob'
     });
+  }
+
+  downloadCustomerPdf(orderId: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/kirana/order/${orderId}/customer-pdf`, {
+      responseType: 'blob'
+    });
+  }
+
+  getCustomerShareData(orderId: string): Observable<ApiResponse<CustomerKiranaExportDto>> {
+    return this.http.get<ApiResponse<CustomerKiranaExportDto>>(`${this.apiUrl}/kirana/order/${orderId}/customer-share-data`);
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -42,6 +42,8 @@ import {
               <button mat-stroked-button color="primary" (click)="downloadExcel(true)">Export Excel</button>
             }
             <button mat-stroked-button color="accent" (click)="downloadPdf(false)">Purchase PDF</button>
+            <button mat-flat-button class="smc-btn-secondary" (click)="downloadCustomerPdf()">Customer Kirana PDF (EN + मराठी)</button>
+            <button mat-stroked-button color="primary" (click)="shareCustomerWhatsApp()">Share Customer Kirana (WhatsApp)</button>
           }
         </div>
       </div>
@@ -55,7 +57,26 @@ import {
           <div class="alert alert-warning py-2">This Kirana list is locked.</div>
         }
 
-        <div class="table-responsive">
+        <div class="row g-2 mb-3">
+          <div class="col-md-5">
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              placeholder="Search item (English or Marathi)..."
+              [ngModel]="searchText()"
+              (ngModelChange)="searchText.set($event)" />
+          </div>
+          <div class="col-md-3">
+            <select class="form-select form-select-sm" [ngModel]="categoryFilter()" (ngModelChange)="categoryFilter.set($event)">
+              <option [ngValue]="null">All Categories ({{ kirana()!.items.length }} items)</option>
+              @for (c of categoryEntries; track c[0]) {
+                <option [ngValue]="+c[0]">{{ c[1] }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive" style="max-height: 62vh; overflow-y: auto;">
           <table class="table table-bordered table-sm align-middle">
             <thead class="table-light">
               <tr>
@@ -76,7 +97,7 @@ import {
               </tr>
             </thead>
             <tbody>
-              @for (item of kirana()!.items; track item.id) {
+              @for (item of filteredItems(); track item.id) {
                 <tr>
                   <td>{{ categoryLabels[item.category] }}</td>
                   <td>
@@ -132,9 +153,27 @@ export class KiranaListComponent implements OnInit {
 
   readonly isAdmin = this.authService.hasRole(['Admin']);
   readonly categoryLabels = INGREDIENT_CATEGORY_LABELS;
+  readonly categoryEntries = Object.entries(INGREDIENT_CATEGORY_LABELS);
   readonly unitLabels = UNIT_LABELS;
   readonly statusEntries = Object.entries(KIRANA_STATUS_LABELS);
   readonly kirana = signal<KiranaListDetailDto | null>(null);
+  readonly searchText = signal('');
+  readonly categoryFilter = signal<number | null>(null);
+
+  readonly filteredItems = computed(() => {
+    const k = this.kirana();
+    if (!k) return [];
+    const term = this.searchText().trim().toLowerCase();
+    const cat = this.categoryFilter();
+    return k.items.filter((i) => {
+      const matchesCat = cat === null || i.category === cat;
+      const matchesTerm =
+        !term ||
+        i.ingredientName.toLowerCase().includes(term) ||
+        (i.marathiName?.toLowerCase().includes(term) ?? false);
+      return matchesCat && matchesTerm;
+    });
+  });
 
   ngOnInit(): void {
     this.service.getKiranaByOrder(this.orderId()).subscribe((res) => this.kirana.set(res.data));
@@ -211,6 +250,45 @@ export class KiranaListComponent implements OnInit {
       a.download = `${this.kirana()?.orderNumber ?? 'kirana'}.xlsx`;
       a.click();
       URL.revokeObjectURL(url);
+    });
+  }
+
+  downloadCustomerPdf(): void {
+    this.service.downloadCustomerPdf(this.orderId()).subscribe((blob) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${this.kirana()?.orderNumber ?? 'kirana'}-Customer-Kirana.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  shareCustomerWhatsApp(): void {
+    this.service.getCustomerShareData(this.orderId()).subscribe({
+      next: (res) => {
+        const d = res.data;
+        if (!d) return;
+        const itemLines = d.items
+          .map((i, idx) => `${idx + 1}. ${i.ingredientName}${i.marathiName ? ' (' + i.marathiName + ')' : ''} - ${i.quantity} ${this.unitLabels[i.unit]}`)
+          .join('\n');
+        const menuLines = d.mealMenus
+          .map((m) => `• ${m.mealDate} (${m.expectedGuests} Guests): ${m.menuItems.join(', ')}`)
+          .join('\n');
+        const msg =
+          `*${d.catererName}* (${d.catererMobile})\n` +
+          `Customer Kirana List - *${d.functionName}*\n` +
+          `Customer: ${d.customerName} (${d.customerMobile})\n` +
+          `Date: ${d.functionStartDate} | Guests: ${d.expectedTotalGuests}\n` +
+          `Address: ${d.eventAddress}\n\n` +
+          `*Menu:*\n${menuLines}\n\n` +
+          `*Kirana Items:*\n${itemLines}`;
+
+        const clean = d.customerMobile.replace(/\D/g, '');
+        const phone = clean.length === 10 ? `91${clean}` : clean;
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+      },
+      error: (err) => this.toast.error(err?.error?.message ?? 'Unable to load share data.')
     });
   }
 }
