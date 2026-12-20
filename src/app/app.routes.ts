@@ -108,6 +108,26 @@ export const routes: Routes = [
         loadComponent: () => import('./kirana/kirana-list.component').then((m) => m.KiranaListComponent)
       },
       {
+        path: 'workforce',
+        canActivate: [roleGuard(['Employee', 'Manager', 'Admin'])],
+        loadComponent: () => import('./assignments/workforce.component').then((m) => m.WorkforceComponent)
+      },
+      {
+        path: 'payments',
+        canActivate: [roleGuard(['Customer', 'Employee', 'Manager', 'Admin'])],
+        loadComponent: () => import('./payments/payments.component').then((m) => m.PaymentsComponent)
+      },
+      {
+        path: 'inventory',
+        canActivate: [roleGuard(['Manager', 'Admin'])],
+        loadComponent: () => import('./inventory/suppliers-inventory.component').then((m) => m.SuppliersInventoryComponent)
+      },
+      {
+        path: 'reports',
+        canActivate: [roleGuard(['Manager', 'Admin'])],
+        loadComponent: () => import('./reports/reports.component').then((m) => m.ReportsComponent)
+      },
+      {
         path: 'profile',
         loadComponent: () => import('./authentication/profile/profile.component').then((m) => m.ProfileComponent)
       },
