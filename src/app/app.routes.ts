@@ -60,6 +60,39 @@ export const routes: Routes = [
         ]
       },
       {
+        path: 'quotations',
+        canActivate: [roleGuard(['Customer', 'Manager', 'Admin'])],
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./quotations/quotation-list.component').then((m) => m.QuotationListComponent)
+          },
+          {
+            path: 'new',
+            canActivate: [roleGuard(['Manager', 'Admin'])],
+            loadComponent: () => import('./quotations/quotation-form.component').then((m) => m.QuotationFormComponent)
+          },
+          {
+            path: ':id',
+            loadComponent: () => import('./quotations/quotation-detail.component').then((m) => m.QuotationDetailComponent)
+          }
+        ]
+      },
+      {
+        path: 'orders',
+        canActivate: [roleGuard(['Customer', 'Manager', 'Admin'])],
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./orders/order-list.component').then((m) => m.OrderListComponent)
+          },
+          {
+            path: ':id',
+            loadComponent: () => import('./orders/order-detail.component').then((m) => m.OrderDetailComponent)
+          }
+        ]
+      },
+      {
         path: 'profile',
         loadComponent: () => import('./authentication/profile/profile.component').then((m) => m.ProfileComponent)
       },

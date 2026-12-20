@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -18,7 +19,7 @@ import {
 @Component({
   selector: 'smc-inquiry-detail',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule],
   template: `
     @if (inquiry(); as inq) {
       <div class="smc-card p-4 mb-4">
@@ -27,7 +28,14 @@ import {
             <h2 class="smc-brand-heading h4 mb-1">{{ inq.functionName }}</h2>
             <span class="text-muted small">{{ inq.inquiryNumber }} • {{ inq.functionTypeName }}</span>
           </div>
-          <span class="badge fs-6 bg-info text-dark">{{ statusLabels[inq.status] }}</span>
+          <div class="d-flex gap-2 align-items-center">
+            @if (isStaff) {
+              <a mat-flat-button class="smc-btn-secondary" [routerLink]="['/quotations/new']" [queryParams]="{ inquiryId: inq.id }">
+                Prepare Quotation
+              </a>
+            }
+            <span class="badge fs-6 bg-info text-dark">{{ statusLabels[inq.status] }}</span>
+          </div>
         </div>
 
         <div class="row g-3 mb-4">
