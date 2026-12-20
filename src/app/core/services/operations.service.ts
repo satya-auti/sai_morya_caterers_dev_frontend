@@ -109,6 +109,38 @@ export interface BusinessReportDto {
   }[];
 }
 
+export interface NotificationDto {
+  id: string;
+  type: number;
+  title: string;
+  message: string;
+  referenceId?: string;
+  isRead: boolean;
+  createdAtUtc: string;
+}
+
+export interface OrderProfitSummaryDto {
+  orderId: string;
+  orderNumber: string;
+  totalRevenue: number;
+  totalEstimatedExpenses: number;
+  totalActualExpenses: number;
+  estimatedProfit: number;
+  actualProfit: number;
+  profitPercentage: number;
+  expenses: {
+    id: string;
+    category: number;
+    description: string;
+    expenseDate: string;
+    estimatedAmount: number;
+    actualAmount: number;
+    paymentMethod: number;
+    paidBy?: string;
+    remarks?: string;
+  }[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class OperationsService {
   private readonly http = inject(HttpClient);
@@ -182,5 +214,31 @@ export class OperationsService {
     if (fromDate) params = params.set('fromDate', fromDate);
     if (toDate) params = params.set('toDate', toDate);
     return this.http.get(`${this.apiUrl}/reports/business/excel`, { params, responseType: 'blob' });
+  }
+
+  getNotifications(): Observable<ApiResponse<NotificationDto[]>> {
+    return this.http.get<ApiResponse<NotificationDto[]>>(`${this.apiUrl}/operations/notifications`);
+  }
+
+  markNotificationRead(id: string): Observable<ApiResponse<unknown>> {
+    return this.http.patch<ApiResponse<unknown>>(`${this.apiUrl}/operations/notifications/${id}/read`, {});
+  }
+
+  getOrderProfit(orderId: string): Observable<ApiResponse<OrderProfitSummaryDto>> {
+    return this.http.get<ApiResponse<OrderProfitSummaryDto>>(`${this.apiUrl}/operations/expenses/order/${orderId}`);
+  }
+
+  addOrderExpense(payload: unknown): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(`${this.apiUrl}/operations/expenses`, payload);
+  }
+
+  submitFeedback(payload: {
+    orderId: string;
+    rating: number;
+    foodQualityRating: number;
+    serviceRating: number;
+    comments?: string;
+  }): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(`${this.apiUrl}/operations/feedback`, payload);
   }
 }

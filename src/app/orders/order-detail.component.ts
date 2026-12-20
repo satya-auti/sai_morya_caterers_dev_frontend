@@ -8,6 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
 import { AuthService } from '../core/services/auth.service';
 import { NotificationToastService } from '../core/services/notification-toast.service';
+import { OperationsService } from '../core/services/operations.service';
 import {
   ORDER_STATUS_LABELS,
   OrderDetailDto,
@@ -31,6 +32,7 @@ import { MEAL_TYPE_LABELS } from '../core/models/catering.models';
           <div class="d-flex gap-2 flex-wrap">
             @if (isStaff) {
               <a mat-flat-button class="smc-btn-secondary" [routerLink]="['/kirana', o.id]">Kirana List</a>
+              <a mat-stroked-button color="primary" [routerLink]="['/expenses', o.id]">Expenses & Profit</a>
             }
             <button mat-stroked-button color="primary" (click)="downloadPdf()">Download PDF</button>
             <a mat-stroked-button color="accent" [href]="whatsAppUrl()" target="_blank" rel="noopener">Share on WhatsApp</a>
@@ -93,6 +95,29 @@ import { MEAL_TYPE_LABELS } from '../core/models/catering.models';
             </div>
           </div>
         }
+
+        @if (!isStaff && o.orderStatus === 10) {
+          <div class="border-top pt-3 mt-4">
+            <h3 class="h6 fw-semibold mb-2">Submit Order Feedback</h3>
+            <div class="row g-2 align-items-end">
+              <div class="col-md-2">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>Overall (1-5)</mat-label>
+                  <input matInput type="number" min="1" max="5" [(ngModel)]="feedbackRating" />
+                </mat-form-field>
+              </div>
+              <div class="col-md-8">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>Your Comments</mat-label>
+                  <input matInput [(ngModel)]="feedbackComments" />
+                </mat-form-field>
+              </div>
+              <div class="col-md-2">
+                <button mat-flat-button class="smc-btn-primary w-100" (click)="submitFeedback()">Submit</button>
+              </div>
+            </div>
+          </div>
+        }
       </div>
     }
   `
@@ -100,6 +125,7 @@ import { MEAL_TYPE_LABELS } from '../core/models/catering.models';
 export class OrderDetailComponent implements OnInit {
   readonly id = input.required<string>();
   private readonly service = inject(QuotationOrderService);
+  private readonly ops = inject(OperationsService);
   private readonly authService = inject(AuthService);
   private readonly toast = inject(NotificationToastService);
 
@@ -112,6 +138,8 @@ export class OrderDetailComponent implements OnInit {
   readonly order = signal<OrderDetailDto | null>(null);
   selectedStatus = 6;
   statusRemarks = '';
+  feedbackRating = 5;
+  feedbackComments = '';
 
   ngOnInit(): void {
     this.service.getOrderById(this.id()).subscribe((res) => {
@@ -151,5 +179,20 @@ export class OrderDetailComponent implements OnInit {
       },
       error: (err) => this.toast.error(err?.error?.message ?? 'Update failed.')
     });
+  }
+
+  submitFeedback(): void {
+    this.ops
+      .submitFeedback({
+        orderId: this.id(),
+        rating: this.feedbackRating,
+        foodQualityRating: this.feedbackRating,
+        serviceRating: this.feedbackRating,
+        comments: this.feedbackComments
+      })
+      .subscribe({
+        next: (res) => this.toast.success(res.message),
+        error: (err) => this.toast.error(err?.error?.message ?? 'Failed to submit feedback.')
+      });
   }
 }
