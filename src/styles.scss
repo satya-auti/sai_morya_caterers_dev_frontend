@@ -1,0 +1,44 @@
+@use '@angular/material' as mat;
+
+:root {
+  --smc-primary: #6d1d26;        /* Deep Maroon */
+  --smc-primary-dark: #4e1219;
+  --smc-secondary: #e87a1e;      /* Saffron Orange */
+  --smc-accent: #f4b41a;         /* Golden Yellow */
+  --smc-bg: #faf8f5;             /* Off-White */
+  --smc-surface: #ffffff;
+  --smc-text: #242124;           /* Dark Charcoal */
+  --smc-text-muted: #5f5b5f;
+  --smc-border: #e6dfd5;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background-color: var(--smc-bg);
+  color: var(--smc-text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.smc-brand-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: var(--smc-primary);
+}
+
+.smc-card {
+  background: var(--smc-surface);
+  border: 1px solid var(--smc-border);
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(36, 33, 36, 0.04);
+}
+
+.smc-btn-primary {
+  background-color: var(--smc-primary) !important;
+  color: #ffffff !important;
+}
+
+.smc-btn-secondary {
+  background-color: var(--smc-secondary) !important;
+  color: #ffffff !important;
+}
