@@ -15,6 +15,7 @@ import { map } from 'rxjs';
 import { AuthService } from '../core/services/auth.service';
 import { LoadingService } from '../core/services/loading.service';
 import { I18nService } from '../core/services/i18n.service';
+import { ThemeService } from '../core/services/theme.service';
 import { NotificationDto, OperationsService } from '../core/services/operations.service';
 import { UserRole } from '../core/models/auth.models';
 
@@ -48,32 +49,44 @@ interface NavItem {
         [mode]="isHandset() ? 'over' : 'side'"
         [opened]="!isHandset() || sidenavOpen()"
         (closedStart)="sidenavOpen.set(false)"
-        class="smc-sidenav"
-        style="width: 260px; background: var(--smc-primary); color: #fff;">
-        <div class="p-3 border-bottom border-white border-opacity-25">
-          <div class="fs-5 fw-bold" style="font-family: 'Playfair Display', serif; color: var(--smc-accent);">
-            {{ i18n.t('brand') }}
+        class="smc-sidenav d-flex flex-column"
+        style="width: 268px; color: #fff;"
+        [style.background]="themeService.activeTheme().sidebarBg">
+        <div class="p-3 border-bottom border-white border-opacity-10 d-flex align-items-center gap-2">
+          <div
+            class="rounded-3 d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+            style="width: 40px; height: 40px; background: var(--smc-accent); color: var(--smc-primary); font-family: 'Playfair Display', serif; font-size: 18px;">
+            SM
           </div>
-          <small class="text-white-50">{{ authService.primaryRole() }} Portal</small>
+          <div class="overflow-hidden">
+            <div class="fs-6 fw-bold text-truncate" style="font-family: 'Playfair Display', serif; color: var(--smc-accent);">
+              {{ i18n.t('brand') }}
+            </div>
+            <small class="text-white-50 d-block">{{ authService.primaryRole() }} Portal</small>
+          </div>
         </div>
 
-        <mat-nav-list class="pt-2">
+        <mat-nav-list class="pt-2 px-2 flex-grow-1">
           @for (item of visibleNavItems(); track item.route) {
             <a
               mat-list-item
               [routerLink]="item.route"
               routerLinkActive="smc-nav-active"
               (click)="isHandset() && sidenavOpen.set(false)"
-              class="text-white">
+              class="smc-nav-item rounded-3 mb-1 text-white">
               <mat-icon matListItemIcon class="text-white-50">{{ item.icon }}</mat-icon>
-              <span matListItemTitle class="text-white">{{ i18n.t(item.labelKey) }}</span>
+              <span matListItemTitle class="text-white small fw-medium">{{ i18n.t(item.labelKey) }}</span>
             </a>
           }
         </mat-nav-list>
+
+        <div class="p-3 border-top border-white border-opacity-10 text-white-50" style="font-size: 11px;">
+          Sai Morya Caterers • IST (Asia/Kolkata)
+        </div>
       </mat-sidenav>
 
       <mat-sidenav-content class="d-flex flex-column" style="background: var(--smc-bg);">
-        <mat-toolbar class="bg-white border-bottom px-3 d-flex justify-content-between">
+        <mat-toolbar class="bg-white border-bottom px-3 px-md-4 d-flex justify-content-between" style="min-height: 64px;">
           <div class="d-flex align-items-center gap-2">
             @if (isHandset()) {
               <button mat-icon-button (click)="sidenavOpen.set(!sidenavOpen())" aria-label="Toggle navigation">
@@ -84,9 +97,28 @@ interface NavItem {
           </div>
 
           <div class="d-flex align-items-center gap-2">
-            <button mat-stroked-button (click)="i18n.toggleLanguage()">
+            <button
+              mat-stroked-button
+              class="rounded-pill px-3"
+              style="border-color: var(--smc-border); font-size: 12px;"
+              (click)="i18n.toggleLanguage()">
               {{ i18n.lang() === 'en' ? 'मराठी' : 'English' }}
             </button>
+
+            <button mat-icon-button [matMenuTriggerFor]="themeMenu" aria-label="Change color theme" title="Change Theme">
+              <mat-icon>palette</mat-icon>
+            </button>
+            <mat-menu #themeMenu="matMenu">
+              @for (t of themeService.themes; track t.id) {
+                <button mat-menu-item (click)="themeService.selectTheme(t.id)">
+                  <span
+                    class="d-inline-block rounded-circle me-2 align-middle"
+                    style="width: 14px; height: 14px; border: 1px solid #ccc;"
+                    [style.background]="t.primary"></span>
+                  <span [class.fw-bold]="themeService.activeTheme().id === t.id">{{ t.name }}</span>
+                </button>
+              }
+            </mat-menu>
 
             <button
               mat-icon-button
@@ -95,7 +127,7 @@ interface NavItem {
               [matBadgeHidden]="unreadCount() === 0"
               matBadgeColor="warn"
               aria-label="Notifications">
-              <mat-icon>notifications</mat-icon>
+              <mat-icon>notifications_none</mat-icon>
             </button>
             <mat-menu #notifMenu="matMenu">
               @if (notifications().length === 0) {
@@ -110,10 +142,10 @@ interface NavItem {
               }
             </mat-menu>
 
-            <button mat-button [matMenuTriggerFor]="userMenu" class="d-flex align-items-center gap-1">
-              <mat-icon>account_circle</mat-icon>
-              <span>{{ authService.currentUser()?.fullName }}</span>
-              <mat-icon>arrow_drop_down</mat-icon>
+            <button mat-button [matMenuTriggerFor]="userMenu" class="d-flex align-items-center gap-2 rounded-pill px-2">
+              <span class="smc-avatar-pill">{{ userInitials() }}</span>
+              <span class="d-none d-md-inline fw-medium">{{ authService.currentUser()?.fullName }}</span>
+              <mat-icon>expand_more</mat-icon>
             </button>
             <mat-menu #userMenu="matMenu">
               <button mat-menu-item (click)="router.navigate(['/profile'])">
@@ -133,14 +165,19 @@ interface NavItem {
         }
 
         <main class="flex-grow-1 p-3 p-md-4 overflow-auto">
-          <router-outlet />
+          <div class="container-fluid px-0" style="max-width: 1400px;">
+            <router-outlet />
+          </div>
         </main>
       </mat-sidenav-content>
     </mat-sidenav-container>
   `,
   styles: [`
+    .smc-nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
     .smc-nav-active {
-      background: rgba(244, 180, 26, 0.2) !important;
+      background: rgba(244, 180, 26, 0.22) !important;
       border-left: 4px solid var(--smc-accent);
     }
   `]
@@ -149,6 +186,7 @@ export class MainLayoutComponent implements OnInit {
   readonly authService = inject(AuthService);
   readonly loadingService = inject(LoadingService);
   readonly i18n = inject(I18nService);
+  readonly themeService = inject(ThemeService);
   readonly router = inject(Router);
   private readonly ops = inject(OperationsService);
   private readonly breakpointObserver = inject(BreakpointObserver);
@@ -156,6 +194,14 @@ export class MainLayoutComponent implements OnInit {
   readonly sidenavOpen = signal(false);
   readonly notifications = signal<NotificationDto[]>([]);
   readonly unreadCount = computed(() => this.notifications().filter((n) => !n.isRead).length);
+  readonly userInitials = computed(() => {
+    const name = this.authService.currentUser()?.fullName ?? 'SM';
+    return name
+      .split(' ')
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? '')
+      .join('');
+  });
 
   readonly isHandset = toSignal(
     this.breakpointObserver.observe(Breakpoints.Handset).pipe(map((r) => r.matches)),

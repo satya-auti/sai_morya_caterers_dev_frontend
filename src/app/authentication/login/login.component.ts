@@ -22,11 +22,16 @@ import { NotificationToastService } from '../../core/services/notification-toast
     MatIconModule
   ],
   template: `
-    <div class="min-vh-100 d-flex align-items-center justify-content-center p-3" style="background: linear-gradient(135deg, #6d1d26 0%, #4e1219 100%);">
-      <div class="smc-card p-4 p-md-5 w-100" style="max-width: 440px;">
+    <div class="min-vh-100 d-flex align-items-center justify-content-center p-3" style="background: linear-gradient(135deg, #4e1219 0%, #6d1d26 55%, #b24b1d 100%);">
+      <div class="smc-card p-4 p-md-5 w-100 shadow-lg" style="max-width: 450px; border-top: 5px solid var(--smc-accent);">
         <div class="text-center mb-4">
+          <div
+            class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold mb-2"
+            style="width: 56px; height: 56px; background: var(--smc-primary); color: var(--smc-accent); font-family: 'Playfair Display', serif; font-size: 22px;">
+            SM
+          </div>
           <h1 class="smc-brand-heading h2 mb-1">Sai Morya Caterers</h1>
-          <p class="text-muted mb-0">Sign in to your account</p>
+          <p class="text-muted small mb-0">Authentic Catering Management System</p>
         </div>
 
         <form [formGroup]="form" (ngSubmit)="onSubmit()">
@@ -50,7 +55,7 @@ import { NotificationToastService } from '../../core/services/notification-toast
           </mat-form-field>
 
           <div class="d-flex justify-content-end mb-3">
-            <a routerLink="/auth/forgot-password" class="small text-decoration-none" style="color: var(--smc-primary);">
+            <a routerLink="/auth/forgot-password" class="small text-decoration-none fw-medium" style="color: var(--smc-primary);">
               Forgot Password?
             </a>
           </div>

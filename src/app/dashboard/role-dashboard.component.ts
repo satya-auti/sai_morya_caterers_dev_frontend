@@ -1,5 +1,8 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
 import { Chart, registerables } from 'chart.js';
 import { AuthService } from '../core/services/auth.service';
 import { DashboardSummaryDto, OperationsService } from '../core/services/operations.service';
@@ -9,24 +12,54 @@ Chart.register(...registerables);
 @Component({
   selector: 'smc-role-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink, MatIconModule, MatButtonModule],
   template: `
-    <div class="smc-card p-4 mb-4">
-      <h2 class="smc-brand-heading h3 mb-1">Welcome, {{ authService.currentUser()?.fullName }}</h2>
-      <p class="text-muted mb-0">
-        Role: <span class="badge" style="background: var(--smc-secondary);">{{ authService.primaryRole() }}</span>
-      </p>
+    <div class="smc-hero-banner p-4 p-md-5 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <span class="badge rounded-pill mb-2 px-3 py-1" style="background: rgba(255,255,255,0.18); color: var(--smc-accent);">
+          {{ authService.primaryRole() }} Dashboard
+        </span>
+        <h2 class="h2 fw-bold mb-1" style="font-family: 'Playfair Display', serif;">
+          Namaskar, {{ authService.currentUser()?.fullName }}
+        </h2>
+        <p class="mb-0 text-white-50">Sai Morya Caterers — Real-time Operations & Business Overview</p>
+      </div>
+
+      <div class="d-flex gap-2 flex-wrap">
+        @if (authService.primaryRole() === 'Customer') {
+          <a mat-flat-button style="background: var(--smc-accent); color: var(--smc-primary); font-weight: 600;" routerLink="/inquiries/new">
+            + Submit New Inquiry
+          </a>
+          <a mat-stroked-button class="text-white border-white" routerLink="/orders">My Orders</a>
+        } @else if (authService.hasRole(['Admin', 'Manager'])) {
+          <a mat-flat-button style="background: var(--smc-accent); color: var(--smc-primary); font-weight: 600;" routerLink="/orders/new">
+            + New Order
+          </a>
+          <a mat-stroked-button class="text-white border-white" routerLink="/inquiries">View Inquiries</a>
+          <a mat-stroked-button class="text-white border-white" routerLink="/reports">Reports</a>
+        } @else {
+          <a mat-flat-button style="background: var(--smc-accent); color: var(--smc-primary); font-weight: 600;" routerLink="/workforce">
+            My Assignments
+          </a>
+          <a mat-stroked-button class="text-white border-white" routerLink="/payments">My Payments</a>
+        }
+      </div>
     </div>
 
     @if (dashboard(); as d) {
       <div class="row g-3 mb-4">
         @for (entry of metricEntries(); track entry.key) {
           <div class="col-sm-6 col-lg-3">
-            <div class="smc-card p-3 h-100">
-              <div class="small text-muted">{{ entry.label }}</div>
-              <div class="fs-4 fw-bold mt-1" style="color: var(--smc-primary);">
-                {{ entry.isCurrency ? ('₹' + (entry.value | number: '1.0-0')) : entry.value }}
+            <div class="smc-kpi-card p-3 h-100 d-flex justify-content-between align-items-start" [style.border-top-color]="entry.accent">
+              <div>
+                <div class="small text-muted fw-medium">{{ entry.label }}</div>
+                <div class="fs-3 fw-bold mt-1" style="color: var(--smc-text);">
+                  {{ entry.isCurrency ? ('₹' + (entry.value | number: '1.0-0')) : entry.value }}
+                </div>
               </div>
+              <span class="smc-kpi-icon">
+                <mat-icon>{{ entry.icon }}</mat-icon>
+              </span>
             </div>
           </div>
         }
@@ -34,8 +67,11 @@ Chart.register(...registerables);
 
       @if (d.monthlyChart.length > 0) {
         <div class="smc-card p-4">
-          <h3 class="h6 fw-semibold mb-3">Monthly Booking & Revenue Summary</h3>
-          <div style="height: 300px;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="smc-brand-heading h5 mb-0">Monthly Booking & Revenue Summary</h3>
+            <span class="small text-muted">Last 12 active months</span>
+          </div>
+          <div style="height: 320px;">
             <canvas #revenueCanvas></canvas>
           </div>
         </div>
@@ -51,7 +87,7 @@ export class RoleDashboardComponent implements OnInit, AfterViewInit, OnDestroy 
   private chart?: Chart;
 
   readonly dashboard = signal<DashboardSummaryDto | null>(null);
-  readonly metricEntries = signal<{ key: string; label: string; value: number; isCurrency: boolean }[]>([]);
+  readonly metricEntries = signal<{ key: string; label: string; value: number; isCurrency: boolean; icon: string; accent: string }[]>([]);
 
   ngOnInit(): void {
     this.ops.getDashboard().subscribe((res) => {
@@ -69,7 +105,9 @@ export class RoleDashboardComponent implements OnInit, AfterViewInit, OnDestroy 
             key.includes('Received') ||
             key.includes('Expenses') ||
             key.includes('Profit') ||
-            key.includes('Payment')
+            key.includes('Payment'),
+          icon: this.resolveIcon(key),
+          accent: this.resolveAccent(key)
         }));
         this.metricEntries.set(list);
         setTimeout(() => this.renderChart(), 50);
@@ -85,6 +123,21 @@ export class RoleDashboardComponent implements OnInit, AfterViewInit, OnDestroy 
     this.chart?.destroy();
   }
 
+  private resolveIcon(key: string): string {
+    if (key.includes('Inquir')) return 'event_note';
+    if (key.includes('Profit') || key.includes('Revenue') || key.includes('Value')) return 'trending_up';
+    if (key.includes('Payment') || key.includes('Paid') || key.includes('Balance')) return 'payments';
+    if (key.includes('LowStock')) return 'warning_amber';
+    if (key.includes('Customer') || key.includes('Employee')) return 'groups';
+    return 'assignment_turned_in';
+  }
+
+  private resolveAccent(key: string): string {
+    if (key.includes('LowStock') || key.includes('Pending') || key.includes('Balance')) return '#e87a1e';
+    if (key.includes('Profit') || key.includes('Confirmed') || key.includes('Completed')) return '#1f6f43';
+    return '#6d1d26';
+  }
+
   private renderChart(): void {
     const d = this.dashboard();
     if (!d || d.monthlyChart.length === 0 || !this.revenueCanvas) return;
@@ -98,12 +151,14 @@ export class RoleDashboardComponent implements OnInit, AfterViewInit, OnDestroy 
           {
             label: 'Revenue (₹)',
             data: d.monthlyChart.map((m) => m.revenue),
-            backgroundColor: '#6d1d26'
+            backgroundColor: '#6d1d26',
+            borderRadius: 6
           },
           {
             label: 'Bookings',
             data: d.monthlyChart.map((m) => m.bookingsCount),
-            backgroundColor: '#e87a1e'
+            backgroundColor: '#e87a1e',
+            borderRadius: 6
           }
         ]
       },
