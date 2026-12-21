@@ -92,7 +92,7 @@ import { NotificationToastService } from '../../core/services/notification-toast
     <div class="smc-card p-3 mb-3">
       <div class="row g-2 align-items-center">
         <div class="col-md-5">
-          <mat-form-field appearance="outline" class="w-100">
+          <mat-form-field appearance="outline" class="w-100 smc-search-field">
             <mat-label>Search name, email, or mobile</mat-label>
             <input matInput [value]="searchTerm()" (input)="onSearch($any($event.target).value)" />
           </mat-form-field>

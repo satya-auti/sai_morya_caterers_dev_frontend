@@ -169,7 +169,7 @@ interface NavItem {
         }
 
         <main class="flex-grow-1 p-3 p-md-4 overflow-auto">
-          <div class="container-fluid px-0" style="max-width: 1400px;">
+          <div class="container-fluid px-0 smc-content-container" style="max-width: 1400px;">
             <router-outlet />
           </div>
         </main>
@@ -177,6 +177,9 @@ interface NavItem {
     </mat-sidenav-container>
   `,
   styles: [`
+    .smc-content-container {
+      container-type: inline-size;
+    }
     .smc-nav-item:hover {
       background: rgba(255, 255, 255, 0.08);
     }

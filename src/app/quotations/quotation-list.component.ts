@@ -19,7 +19,7 @@ import {
     <div class="smc-card p-4">
       <h2 class="smc-brand-heading h4 mb-3">Quotations</h2>
 
-      <mat-form-field appearance="outline" class="w-100 mb-3" style="max-width: 420px;">
+      <mat-form-field appearance="outline" class="w-100 mb-3 smc-search-field">
         <mat-label>Search quotation #, customer, or inquiry #</mat-label>
         <input matInput [value]="searchTerm()" (input)="onSearch($any($event.target).value)" />
       </mat-form-field>

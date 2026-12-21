@@ -61,13 +61,14 @@ import {
           <div class="col-md-5">
             <input
               type="text"
-              class="form-control form-control-sm"
+              class="form-control smc-search-field"
               placeholder="Search item (English or Marathi)..."
+              aria-label="Search ingredients by English or Marathi name"
               [ngModel]="searchText()"
               (ngModelChange)="searchText.set($event)" />
           </div>
           <div class="col-md-3">
-            <select class="form-select form-select-sm" [ngModel]="categoryFilter()" (ngModelChange)="categoryFilter.set($event)">
+            <select class="form-select" aria-label="Filter ingredients by category" [ngModel]="categoryFilter()" (ngModelChange)="categoryFilter.set($event)">
               <option [ngValue]="null">All Categories ({{ kirana()!.items.length }} items)</option>
               @for (c of categoryEntries; track c[0]) {
                 <option [ngValue]="+c[0]">{{ c[1] }}</option>
@@ -106,7 +107,7 @@ import {
                   </td>
                   <td class="text-end">{{ item.calculatedQuantity | number: '1.2-3' }}</td>
                   <td class="text-end" style="width: 90px;">
-                    <input type="number" class="form-control form-control-sm text-end" [(ngModel)]="item.additionalQuantity" [disabled]="kirana()!.isLocked" />
+                    <input type="number" class="form-control form-control-sm text-end" [attr.aria-label]="'Additional quantity for ' + item.ingredientName" [(ngModel)]="item.additionalQuantity" [disabled]="kirana()!.isLocked" />
                   </td>
                   <td class="text-end fw-semibold">{{ item.finalRequiredQuantity | number: '1.2-3' }}</td>
                   <td class="text-end">{{ item.availableStock | number: '1.2-3' }}</td>
@@ -114,19 +115,19 @@ import {
                   <td>{{ unitLabels[item.unit] }}</td>
                   @if (isAdmin) {
                     <td class="text-end" style="width: 100px;">
-                      <input type="number" class="form-control form-control-sm text-end" [(ngModel)]="item.estimatedUnitRate" [disabled]="kirana()!.isLocked" />
+                      <input type="number" class="form-control form-control-sm text-end" [attr.aria-label]="'Estimated unit rate for ' + item.ingredientName" [(ngModel)]="item.estimatedUnitRate" [disabled]="kirana()!.isLocked" />
                     </td>
                     <td class="text-end">₹{{ item.estimatedTotalAmount | number: '1.2-2' }}</td>
                   }
                   <td style="width: 150px;">
-                    <select class="form-select form-select-sm" [(ngModel)]="item.purchaseStatus" [disabled]="kirana()!.isLocked">
+                    <select class="form-select form-select-sm" [attr.aria-label]="'Purchase status for ' + item.ingredientName" [(ngModel)]="item.purchaseStatus" [disabled]="kirana()!.isLocked">
                       @for (s of statusEntries; track s[0]) {
                         <option [ngValue]="+s[0]">{{ s[1] }}</option>
                       }
                     </select>
                   </td>
                   <td>
-                    <button mat-stroked-button color="primary" (click)="saveItem(item)" [disabled]="kirana()!.isLocked">Save</button>
+                    <button mat-stroked-button color="primary" (click)="saveItem(item)" [disabled]="kirana()!.isLocked" [attr.aria-label]="'Save ' + item.ingredientName">Save</button>
                   </td>
                 </tr>
               }

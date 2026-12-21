@@ -179,22 +179,22 @@ body {
   justify-content: center;
 }
 
-/* Unified Compact Material Form Fields */
+/* Unified Material and Bootstrap Form Controls */
 .mat-mdc-form-field {
   width: 100%;
-  --mat-form-field-container-height: 42px;
-  --mat-form-field-container-vertical-padding: 9px;
+  --mat-form-field-container-height: 48px;
+  --mat-form-field-container-vertical-padding: 12px;
 }
 
 .mat-mdc-text-field-wrapper {
   background-color: #ffffff !important;
-  border-radius: 8px !important;
+  border-radius: 9px !important;
 }
 
 .mat-mdc-form-field-infix {
-  min-height: 42px !important;
-  padding-top: 9px !important;
-  padding-bottom: 9px !important;
+  min-height: 48px !important;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
 }
 
 .mdc-text-field--outlined .mdc-notched-outline__leading,
@@ -210,6 +210,21 @@ body {
   border-width: 2px !important;
 }
 
+.mdc-text-field--outlined.mdc-text-field--invalid .mdc-notched-outline__leading,
+.mdc-text-field--outlined.mdc-text-field--invalid .mdc-notched-outline__notch,
+.mdc-text-field--outlined.mdc-text-field--invalid .mdc-notched-outline__trailing,
+.mdc-text-field--outlined.mdc-text-field--invalid.mdc-text-field--focused .mdc-notched-outline__leading,
+.mdc-text-field--outlined.mdc-text-field--invalid.mdc-text-field--focused .mdc-notched-outline__notch,
+.mdc-text-field--outlined.mdc-text-field--invalid.mdc-text-field--focused .mdc-notched-outline__trailing {
+  border-color: #b42318 !important;
+}
+
+.mdc-text-field--outlined.mdc-text-field--invalid.mdc-text-field--focused .mdc-notched-outline__leading,
+.mdc-text-field--outlined.mdc-text-field--invalid.mdc-text-field--focused .mdc-notched-outline__notch,
+.mdc-text-field--outlined.mdc-text-field--invalid.mdc-text-field--focused .mdc-notched-outline__trailing {
+  border-width: 2px !important;
+}
+
 .mat-mdc-form-field .mdc-floating-label {
   color: #4a454a !important;
   font-size: 13px !important;
@@ -219,7 +234,7 @@ body {
 .mat-mdc-form-field textarea.mat-mdc-input-element,
 .mat-mdc-select-value-text {
   color: #181618 !important;
-  font-size: 13.5px !important;
+  font-size: 14px !important;
   font-weight: 500 !important;
 }
 
@@ -227,6 +242,100 @@ body {
 .mat-mdc-form-field textarea::placeholder {
   color: #7c757c !important;
   opacity: 1 !important;
+}
+
+.mat-mdc-form-field .mdc-floating-label {
+  font-size: 13px !important;
+  font-weight: 500;
+}
+
+.mat-mdc-form-field.mat-form-field-invalid .mdc-floating-label,
+.mat-mdc-form-field.mat-form-field-invalid .mat-mdc-form-field-error {
+  color: #b42318 !important;
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-error {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.mat-mdc-form-field.mat-focused:not(.mat-form-field-invalid) .mdc-floating-label {
+  color: var(--smc-primary) !important;
+}
+
+.mat-mdc-form-field.mat-form-field-disabled .mat-mdc-text-field-wrapper {
+  background-color: #f3f1ef !important;
+}
+
+.smc-search-field {
+  max-width: 34rem;
+}
+
+.form-control,
+.form-select {
+  min-height: 48px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #c7beb2;
+  border-radius: 9px;
+  background-color: #ffffff;
+  color: var(--smc-text);
+  font-size: 14px;
+  box-shadow: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--smc-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--smc-primary) 14%, transparent);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  background-color: #f3f1ef;
+  color: #77716d;
+  opacity: 1;
+}
+
+.form-control-sm,
+.form-select-sm {
+  min-height: 36px;
+  padding: 0.35rem 0.55rem;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.table .form-control-sm,
+.table .form-select-sm {
+  min-height: 34px;
+}
+
+button:focus-visible,
+a:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--smc-primary) 30%, transparent);
+  outline-offset: 2px;
+}
+
+/* Keep dense multi-field forms readable beside the persistent navigation. */
+@container (max-width: 900px) {
+  form .row > [class*="col-"] {
+    flex: 0 0 auto;
+    width: 50%;
+    max-width: 50%;
+  }
+}
+
+@container (max-width: 560px) {
+  form .row > [class*="col-"] {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .smc-card.p-4 {
+    padding: 1rem !important;
+  }
 }
 
 /* Fix Material Dropdown, Menu & Form Field Contrast */

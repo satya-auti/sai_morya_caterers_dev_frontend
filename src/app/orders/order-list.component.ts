@@ -35,7 +35,7 @@ import {
       </mat-tab-group>
 
       <div class="pt-3">
-        <mat-form-field appearance="outline" class="w-100 mb-3" style="max-width: 420px;">
+        <mat-form-field appearance="outline" class="w-100 mb-3 smc-search-field">
           <mat-label>Search order #, function, city, or customer</mat-label>
           <input matInput [value]="searchTerm()" (input)="onSearch($any($event.target).value)" />
         </mat-form-field>

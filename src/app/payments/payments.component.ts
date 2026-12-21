@@ -23,7 +23,7 @@ import { OrderListItemDto, QuotationOrderService } from '../core/services/quotat
         @if (canViewCustomerPayments) {
           <mat-tab label="Customer Order Payments">
             <div class="pt-3">
-              <mat-form-field appearance="outline" class="w-100 mb-3" style="max-width: 420px;">
+              <mat-form-field appearance="outline" class="w-100 mb-3 smc-search-field">
                 <mat-label>Select Order</mat-label>
                 <mat-select (selectionChange)="loadOrderPayments($event.value)">
                   @for (o of orders(); track o.id) {

@@ -37,7 +37,7 @@ import { INQUIRY_STATUS_LABELS, InquiryListItemDto } from '../core/models/cateri
     <div class="smc-card p-3">
       <div class="row g-2 mb-3">
         <div class="col-md-5">
-          <mat-form-field appearance="outline" class="w-100">
+          <mat-form-field appearance="outline" class="w-100 smc-search-field">
             <mat-label>Search inquiry #, function, city, or customer</mat-label>
             <input matInput [value]="searchTerm()" (input)="onSearch($any($event.target).value)" />
           </mat-form-field>
