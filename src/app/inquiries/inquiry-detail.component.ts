@@ -86,7 +86,7 @@ import {
       @if (isStaff) {
         <div class="smc-card p-4">
           <h3 class="h6 fw-semibold mb-3">Manager / Admin Review</h3>
-          <form [formGroup]="reviewForm" (ngSubmit)="updateStatus()" class="row g-3 align-items-end">
+          <form [formGroup]="reviewForm" (ngSubmit)="updateStatus()" class="row g-3 align-items-center">
             <div class="col-md-4">
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Inquiry Status</mat-label>

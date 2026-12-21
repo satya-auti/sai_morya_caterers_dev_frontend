@@ -72,7 +72,7 @@ import { MEAL_TYPE_LABELS } from '../core/models/catering.models';
         @if (isStaff) {
           <div class="border-top pt-3 mt-4">
             <h3 class="h6 fw-semibold mb-2">Update Order Status</h3>
-            <div class="row g-2 align-items-end">
+            <div class="row g-2 align-items-center">
               <div class="col-md-4">
                 <mat-form-field appearance="outline" class="w-100">
                   <mat-label>New Status</mat-label>
@@ -99,7 +99,7 @@ import { MEAL_TYPE_LABELS } from '../core/models/catering.models';
         @if (!isStaff && o.orderStatus === 10) {
           <div class="border-top pt-3 mt-4">
             <h3 class="h6 fw-semibold mb-2">Submit Order Feedback</h3>
-            <div class="row g-2 align-items-end">
+            <div class="row g-2 align-items-center">
               <div class="col-md-2">
                 <mat-form-field appearance="outline" class="w-100">
                   <mat-label>Overall (1-5)</mat-label>

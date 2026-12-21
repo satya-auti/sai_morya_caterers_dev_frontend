@@ -179,15 +179,28 @@ body {
   justify-content: center;
 }
 
-/* Unified Material Form Fields */
+/* Unified Compact Material Form Fields */
 .mat-mdc-form-field {
   width: 100%;
+  --mat-form-field-container-height: 42px;
+  --mat-form-field-container-vertical-padding: 9px;
+}
+
+.mat-mdc-text-field-wrapper {
+  background-color: #ffffff !important;
+  border-radius: 8px !important;
+}
+
+.mat-mdc-form-field-infix {
+  min-height: 42px !important;
+  padding-top: 9px !important;
+  padding-bottom: 9px !important;
 }
 
 .mdc-text-field--outlined .mdc-notched-outline__leading,
 .mdc-text-field--outlined .mdc-notched-outline__notch,
 .mdc-text-field--outlined .mdc-notched-outline__trailing {
-  border-color: #cfc6ba !important;
+  border-color: #c7beb2 !important;
 }
 
 .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__leading,
@@ -195,6 +208,25 @@ body {
 .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__trailing {
   border-color: var(--smc-primary) !important;
   border-width: 2px !important;
+}
+
+.mat-mdc-form-field .mdc-floating-label {
+  color: #4a454a !important;
+  font-size: 13px !important;
+}
+
+.mat-mdc-form-field input.mat-mdc-input-element,
+.mat-mdc-form-field textarea.mat-mdc-input-element,
+.mat-mdc-select-value-text {
+  color: #181618 !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+}
+
+.mat-mdc-form-field input::placeholder,
+.mat-mdc-form-field textarea::placeholder {
+  color: #7c757c !important;
+  opacity: 1 !important;
 }
 
 /* Fix Material Dropdown, Menu & Form Field Contrast */

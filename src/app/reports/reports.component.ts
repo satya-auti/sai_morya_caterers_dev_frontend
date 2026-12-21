@@ -20,7 +20,7 @@ import { BusinessReportDto, OperationsService } from '../core/services/operation
         </div>
       </div>
 
-      <div class="row g-2 align-items-end mb-4">
+      <div class="row g-2 align-items-center mb-4">
         <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>From Date</mat-label>
