@@ -112,9 +112,13 @@ interface NavItem {
               @for (t of themeService.themes; track t.id) {
                 <button mat-menu-item (click)="themeService.selectTheme(t.id)">
                   <span
-                    class="d-inline-block rounded-circle me-2 align-middle"
-                    style="width: 14px; height: 14px; border: 1px solid #ccc;"
+                    class="d-inline-block rounded-circle me-1 align-middle"
+                    style="width: 12px; height: 12px; border: 1px solid #ccc;"
                     [style.background]="t.primary"></span>
+                  <span
+                    class="d-inline-block rounded-circle me-2 align-middle"
+                    style="width: 12px; height: 12px; border: 1px solid #ccc;"
+                    [style.background]="t.secondary"></span>
                   <span [class.fw-bold]="themeService.activeTheme().id === t.id">{{ t.name }}</span>
                 </button>
               }

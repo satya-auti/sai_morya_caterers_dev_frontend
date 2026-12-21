@@ -79,6 +79,71 @@ export const APP_THEMES: AppTheme[] = [
     surface: '#ffffff',
     text: '#241626',
     sidebarBg: 'linear-gradient(180deg, #701a75 0%, #4a044e 100%)'
+  },
+  {
+    id: 'peacock-teal',
+    name: 'Peacock Teal & Marigold',
+    primary: '#0f4c5c',
+    primaryDark: '#09323d',
+    primarySoft: '#e8f4f7',
+    secondary: '#e36414',
+    accent: '#fbbf24',
+    bg: '#f4f9fa',
+    surface: '#ffffff',
+    text: '#10242a',
+    sidebarBg: 'linear-gradient(180deg, #0f4c5c 0%, #09323d 100%)'
+  },
+  {
+    id: 'terracotta-olive',
+    name: 'Terracotta & Olive',
+    primary: '#7c2d12',
+    primaryDark: '#571e0b',
+    primarySoft: '#faeee9',
+    secondary: '#4d7c0f',
+    accent: '#f59e0b',
+    bg: '#faf7f4',
+    surface: '#ffffff',
+    text: '#261812',
+    sidebarBg: 'linear-gradient(180deg, #7c2d12 0%, #571e0b 100%)'
+  },
+  {
+    id: 'midnight-bronze',
+    name: 'Midnight Sapphire & Gold',
+    primary: '#0f172a',
+    primaryDark: '#020617',
+    primarySoft: '#eef2f6',
+    secondary: '#b45309',
+    accent: '#fbbf24',
+    bg: '#f8fafc',
+    surface: '#ffffff',
+    text: '#0f172a',
+    sidebarBg: 'linear-gradient(180deg, #0f172a 0%, #1e293b 100%)'
+  },
+  {
+    id: 'saffron-burgundy',
+    name: 'Saffron & Burgundy',
+    primary: '#9a3412',
+    primaryDark: '#6c220a',
+    primarySoft: '#fdf0ea',
+    secondary: '#7f1d1d',
+    accent: '#facc15',
+    bg: '#fffbf5',
+    surface: '#ffffff',
+    text: '#291711',
+    sidebarBg: 'linear-gradient(180deg, #9a3412 0%, #6c220a 100%)'
+  },
+  {
+    id: 'pine-sky',
+    name: 'Deep Pine & Amber',
+    primary: '#065f46',
+    primaryDark: '#064e3b',
+    primarySoft: '#e7f6f0',
+    secondary: '#0284c7',
+    accent: '#f59e0b',
+    bg: '#f3faf7',
+    surface: '#ffffff',
+    text: '#0d261f',
+    sidebarBg: 'linear-gradient(180deg, #065f46 0%, #064e3b 100%)'
   }
 ];
 
