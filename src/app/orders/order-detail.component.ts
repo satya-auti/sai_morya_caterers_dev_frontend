@@ -24,18 +24,18 @@ import { MEAL_TYPE_LABELS } from '../core/models/catering.models';
   template: `
     @if (order(); as o) {
       <div class="smc-card p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div class="smc-action-bar mb-3">
           <div>
             <h2 class="smc-brand-heading h4 mb-1">{{ o.functionName }}</h2>
             <span class="text-muted small">{{ o.orderNumber }} • {{ o.functionTypeName }}</span>
           </div>
-          <div class="d-flex gap-2 flex-wrap">
+          <div class="smc-btn-group">
             @if (isStaff) {
               <a mat-flat-button class="smc-btn-secondary" [routerLink]="['/kirana', o.id]">Kirana List</a>
-              <a mat-stroked-button color="primary" [routerLink]="['/expenses', o.id]">Expenses & Profit</a>
+              <a mat-stroked-button [routerLink]="['/expenses', o.id]">Expenses & Profit</a>
             }
-            <button mat-stroked-button color="primary" (click)="downloadPdf()">Download PDF</button>
-            <a mat-stroked-button color="accent" [href]="whatsAppUrl()" target="_blank" rel="noopener">Share on WhatsApp</a>
+            <button mat-stroked-button (click)="downloadPdf()">Download PDF</button>
+            <a mat-stroked-button [href]="whatsAppUrl()" target="_blank" rel="noopener">Share on WhatsApp</a>
           </div>
         </div>
 

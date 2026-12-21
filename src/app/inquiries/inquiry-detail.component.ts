@@ -23,12 +23,12 @@ import {
   template: `
     @if (inquiry(); as inq) {
       <div class="smc-card p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div class="smc-action-bar mb-3">
           <div>
             <h2 class="smc-brand-heading h4 mb-1">{{ inq.functionName }}</h2>
             <span class="text-muted small">{{ inq.inquiryNumber }} • {{ inq.functionTypeName }}</span>
           </div>
-          <div class="d-flex gap-2 align-items-center">
+          <div class="smc-btn-group">
             @if (isStaff) {
               <a mat-flat-button class="smc-btn-secondary" [routerLink]="['/quotations/new']" [queryParams]="{ inquiryId: inq.id }">
                 Prepare Quotation

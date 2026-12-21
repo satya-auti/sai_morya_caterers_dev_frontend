@@ -20,14 +20,14 @@ import {
   template: `
     @if (quotation(); as q) {
       <div class="smc-card p-4">
-        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div class="smc-action-bar mb-3">
           <div>
             <h2 class="smc-brand-heading h4 mb-1">{{ q.quotationNumber }} (v{{ q.version }})</h2>
             <small class="text-muted">Customer: {{ q.customerName }} ({{ q.customerCode }}) • Valid until {{ q.validUntilDate }}</small>
           </div>
-          <div class="d-flex gap-2 flex-wrap">
-            <button mat-stroked-button color="primary" (click)="downloadPdf()">Download PDF</button>
-            <a mat-stroked-button color="accent" [href]="whatsAppUrl()" target="_blank" rel="noopener">Share on WhatsApp</a>
+          <div class="smc-btn-group">
+            <button mat-stroked-button (click)="downloadPdf()">Download PDF</button>
+            <a mat-stroked-button [href]="whatsAppUrl()" target="_blank" rel="noopener">Share on WhatsApp</a>
             @if (isStaff && q.status === 1) {
               <button mat-flat-button class="smc-btn-secondary" (click)="send()">Send to Customer</button>
             }

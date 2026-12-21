@@ -20,7 +20,7 @@ import {
   imports: [CommonModule, FormsModule, MatButtonModule, MatSelectModule],
   template: `
     <div class="smc-card p-4">
-      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+      <div class="smc-action-bar mb-3">
         <div>
           <h2 class="smc-brand-heading h4 mb-1">Automatic Kirana List</h2>
           @if (kirana(); as k) {
@@ -29,7 +29,7 @@ import {
             </small>
           }
         </div>
-        <div class="d-flex gap-2 flex-wrap">
+        <div class="smc-btn-group">
           <button mat-flat-button class="smc-btn-primary" (click)="generate(false)">
             {{ kirana() ? 'Regenerate List' : 'Generate Kirana List' }}
           </button>
@@ -38,12 +38,12 @@ import {
               <button mat-stroked-button (click)="toggleLock()">
                 {{ k.isLocked ? 'Unlock List' : 'Lock List' }}
               </button>
-              <button mat-stroked-button color="primary" (click)="downloadPdf(true)">Internal PDF</button>
-              <button mat-stroked-button color="primary" (click)="downloadExcel(true)">Export Excel</button>
+              <button mat-stroked-button (click)="downloadPdf(true)">Internal PDF</button>
+              <button mat-stroked-button (click)="downloadExcel(true)">Export Excel</button>
             }
-            <button mat-stroked-button color="accent" (click)="downloadPdf(false)">Purchase PDF</button>
+            <button mat-stroked-button (click)="downloadPdf(false)">Purchase PDF</button>
             <button mat-flat-button class="smc-btn-secondary" (click)="downloadCustomerPdf()">Customer Kirana PDF (EN + मराठी)</button>
-            <button mat-stroked-button color="primary" (click)="shareCustomerWhatsApp()">Share Customer Kirana (WhatsApp)</button>
+            <button mat-stroked-button (click)="shareCustomerWhatsApp()">Share WhatsApp</button>
           }
         </div>
       </div>
