@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -18,16 +19,23 @@ import {
 @Component({
   selector: 'smc-inquiry-detail',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule],
   template: `
     @if (inquiry(); as inq) {
       <div class="smc-card p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div class="smc-action-bar mb-3">
           <div>
             <h2 class="smc-brand-heading h4 mb-1">{{ inq.functionName }}</h2>
             <span class="text-muted small">{{ inq.inquiryNumber }} • {{ inq.functionTypeName }}</span>
           </div>
-          <span class="badge fs-6 bg-info text-dark">{{ statusLabels[inq.status] }}</span>
+          <div class="smc-btn-group">
+            @if (isStaff) {
+              <a mat-flat-button class="smc-btn-secondary" [routerLink]="['/quotations/new']" [queryParams]="{ inquiryId: inq.id }">
+                Prepare Quotation
+              </a>
+            }
+            <span class="badge fs-6 bg-info text-dark">{{ statusLabels[inq.status] }}</span>
+          </div>
         </div>
 
         <div class="row g-3 mb-4">
@@ -78,7 +86,7 @@ import {
       @if (isStaff) {
         <div class="smc-card p-4">
           <h3 class="h6 fw-semibold mb-3">Manager / Admin Review</h3>
-          <form [formGroup]="reviewForm" (ngSubmit)="updateStatus()" class="row g-3 align-items-end">
+          <form [formGroup]="reviewForm" (ngSubmit)="updateStatus()" class="row g-3 align-items-center">
             <div class="col-md-4">
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Inquiry Status</mat-label>

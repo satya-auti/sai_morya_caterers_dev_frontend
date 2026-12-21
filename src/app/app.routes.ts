@@ -60,6 +60,84 @@ export const routes: Routes = [
         ]
       },
       {
+        path: 'quotations',
+        canActivate: [roleGuard(['Customer', 'Manager', 'Admin'])],
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./quotations/quotation-list.component').then((m) => m.QuotationListComponent)
+          },
+          {
+            path: 'new',
+            canActivate: [roleGuard(['Manager', 'Admin'])],
+            loadComponent: () => import('./quotations/quotation-form.component').then((m) => m.QuotationFormComponent)
+          },
+          {
+            path: ':id',
+            loadComponent: () => import('./quotations/quotation-detail.component').then((m) => m.QuotationDetailComponent)
+          }
+        ]
+      },
+      {
+        path: 'orders',
+        canActivate: [roleGuard(['Customer', 'Manager', 'Admin'])],
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./orders/order-list.component').then((m) => m.OrderListComponent)
+          },
+          {
+            path: 'new',
+            canActivate: [roleGuard(['Manager', 'Admin'])],
+            loadComponent: () => import('./orders/order-form.component').then((m) => m.OrderFormComponent)
+          },
+          {
+            path: ':id',
+            loadComponent: () => import('./orders/order-detail.component').then((m) => m.OrderDetailComponent)
+          }
+        ]
+      },
+      {
+        path: 'ingredients',
+        canActivate: [roleGuard(['Manager', 'Admin'])],
+        loadComponent: () => import('./ingredients/ingredient-master.component').then((m) => m.IngredientMasterComponent)
+      },
+      {
+        path: 'recipes',
+        canActivate: [roleGuard(['Manager', 'Admin'])],
+        loadComponent: () => import('./recipes/recipe-management.component').then((m) => m.RecipeManagementComponent)
+      },
+      {
+        path: 'kirana/:orderId',
+        canActivate: [roleGuard(['Manager', 'Admin'])],
+        loadComponent: () => import('./kirana/kirana-list.component').then((m) => m.KiranaListComponent)
+      },
+      {
+        path: 'expenses/:orderId',
+        canActivate: [roleGuard(['Manager', 'Admin'])],
+        loadComponent: () => import('./expenses/order-expenses.component').then((m) => m.OrderExpensesComponent)
+      },
+      {
+        path: 'workforce',
+        canActivate: [roleGuard(['Employee', 'Manager', 'Admin'])],
+        loadComponent: () => import('./assignments/workforce.component').then((m) => m.WorkforceComponent)
+      },
+      {
+        path: 'payments',
+        canActivate: [roleGuard(['Customer', 'Employee', 'Manager', 'Admin'])],
+        loadComponent: () => import('./payments/payments.component').then((m) => m.PaymentsComponent)
+      },
+      {
+        path: 'inventory',
+        canActivate: [roleGuard(['Manager', 'Admin'])],
+        loadComponent: () => import('./inventory/suppliers-inventory.component').then((m) => m.SuppliersInventoryComponent)
+      },
+      {
+        path: 'reports',
+        canActivate: [roleGuard(['Manager', 'Admin'])],
+        loadComponent: () => import('./reports/reports.component').then((m) => m.ReportsComponent)
+      },
+      {
         path: 'profile',
         loadComponent: () => import('./authentication/profile/profile.component').then((m) => m.ProfileComponent)
       },
@@ -68,6 +146,12 @@ export const routes: Routes = [
         canActivate: [roleGuard(['Admin'])],
         loadComponent: () =>
           import('./settings/user-management/user-management.component').then((m) => m.UserManagementComponent)
+      },
+      {
+        path: 'settings/business',
+        canActivate: [roleGuard(['Admin'])],
+        loadComponent: () =>
+          import('./settings/business-settings/business-settings.component').then((m) => m.BusinessSettingsComponent)
       },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' }
     ]

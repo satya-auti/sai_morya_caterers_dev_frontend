@@ -29,10 +29,10 @@ import { NotificationToastService } from '../../core/services/notification-toast
     MatIconModule
   ],
   template: `
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div class="smc-action-bar mb-3">
       <h2 class="smc-brand-heading h4 mb-0">User Management</h2>
       <button mat-flat-button class="smc-btn-primary" (click)="showCreateForm.set(!showCreateForm())">
-        <mat-icon>person_add</mat-icon>
+        <mat-icon>{{ showCreateForm() ? 'close' : 'person_add' }}</mat-icon>
         {{ showCreateForm() ? 'Close Form' : 'Create User' }}
       </button>
     </div>
