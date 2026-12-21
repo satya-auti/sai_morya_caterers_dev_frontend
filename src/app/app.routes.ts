@@ -87,6 +87,11 @@ export const routes: Routes = [
             loadComponent: () => import('./orders/order-list.component').then((m) => m.OrderListComponent)
           },
           {
+            path: 'new',
+            canActivate: [roleGuard(['Manager', 'Admin'])],
+            loadComponent: () => import('./orders/order-form.component').then((m) => m.OrderFormComponent)
+          },
+          {
             path: ':id',
             loadComponent: () => import('./orders/order-detail.component').then((m) => m.OrderDetailComponent)
           }

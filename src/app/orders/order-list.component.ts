@@ -6,6 +6,8 @@ import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { AuthService } from '../core/services/auth.service';
 import {
   ORDER_STATUS_LABELS,
   OrderListItemDto,
@@ -16,10 +18,15 @@ import {
 @Component({
   selector: 'smc-order-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatTabsModule, MatTableModule, MatPaginatorModule, MatFormFieldModule, MatInputModule],
+  imports: [CommonModule, RouterLink, MatTabsModule, MatTableModule, MatPaginatorModule, MatFormFieldModule, MatInputModule, MatButtonModule],
   template: `
     <div class="smc-card p-4">
-      <h2 class="smc-brand-heading h4 mb-3">Orders</h2>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="smc-brand-heading h4 mb-0">Orders</h2>
+        @if (isStaff) {
+          <a mat-flat-button class="smc-btn-primary" routerLink="/orders/new">+ New Manual Order</a>
+        }
+      </div>
 
       <mat-tab-group (selectedIndexChange)="onTabChange($event)">
         @for (tab of tabs; track tab.key) {
@@ -87,6 +94,8 @@ import {
 })
 export class OrderListComponent implements OnInit {
   private readonly service = inject(QuotationOrderService);
+  private readonly authService = inject(AuthService);
+  readonly isStaff = this.authService.hasRole(['Admin', 'Manager']);
   readonly orderStatusLabels = ORDER_STATUS_LABELS;
   readonly paymentStatusLabels = PAYMENT_STATUS_LABELS;
 

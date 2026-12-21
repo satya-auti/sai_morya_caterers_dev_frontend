@@ -202,6 +202,16 @@ export class QuotationOrderService {
     return this.http.get<ApiResponse<PagedResult<OrderListItemDto>>>(`${this.apiUrl}/orders`, { params });
   }
 
+  getCustomerOptions(): Observable<ApiResponse<{ customerProfileId: string; customerCode: string; fullName: string; primaryMobile: string }[]>> {
+    return this.http.get<ApiResponse<{ customerProfileId: string; customerCode: string; fullName: string; primaryMobile: string }[]>>(
+      `${this.apiUrl}/orders/customers`
+    );
+  }
+
+  createManualOrder(payload: unknown): Observable<ApiResponse<OrderDetailDto>> {
+    return this.http.post<ApiResponse<OrderDetailDto>>(`${this.apiUrl}/orders`, payload);
+  }
+
   getOrderById(id: string): Observable<ApiResponse<OrderDetailDto>> {
     return this.http.get<ApiResponse<OrderDetailDto>>(`${this.apiUrl}/orders/${id}`);
   }

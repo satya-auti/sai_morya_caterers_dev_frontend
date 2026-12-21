@@ -186,6 +186,14 @@ export class OperationsService {
     return this.http.post<ApiResponse<unknown>>(`${this.apiUrl}/payments/employee`, payload);
   }
 
+  downloadCustomerReceiptPdf(paymentId: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/payments/customer/${paymentId}/pdf`, { responseType: 'blob' });
+  }
+
+  downloadEmployeeReceiptPdf(paymentId: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/payments/employee/${paymentId}/pdf`, { responseType: 'blob' });
+  }
+
   getSuppliers(): Observable<ApiResponse<SupplierDto[]>> {
     return this.http.get<ApiResponse<SupplierDto[]>>(`${this.apiUrl}/operations/suppliers`);
   }

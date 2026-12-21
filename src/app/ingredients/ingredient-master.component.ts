@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
@@ -22,6 +22,12 @@ import {
   template: `
     <div class="smc-card p-4">
       <h2 class="smc-brand-heading h4 mb-3">Ingredient Master</h2>
+
+      @if (lowStockCount() > 0) {
+        <div class="alert alert-warning py-2 mb-3">
+          <strong>Low-Stock Alert:</strong> {{ lowStockCount() }} ingredient(s) are at or below minimum stock level.
+        </div>
+      }
 
       @if (isAdmin) {
         <form [formGroup]="form" (ngSubmit)="create()" class="border rounded p-3 mb-4 bg-light">
@@ -124,6 +130,7 @@ export class IngredientMasterComponent implements OnInit {
   readonly categoryEntries = Object.entries(INGREDIENT_CATEGORY_LABELS);
   readonly unitEntries = Object.entries(UNIT_LABELS);
   readonly items = signal<IngredientDto[]>([]);
+  readonly lowStockCount = computed(() => this.items().filter((i) => i.availableStockQuantity <= i.minimumStockLevel).length);
 
   readonly form = this.fb.nonNullable.group({
     name: ['', Validators.required],

@@ -90,6 +90,7 @@ import { OrderListItemDto, QuotationOrderService } from '../core/services/quotat
                       <th>Date</th>
                       <th class="text-end">Amount (₹)</th>
                       <th>Status</th>
+                      <th>Receipt</th>
                       @if (isAdmin) { <th>Action</th> }
                     </tr>
                   </thead>
@@ -100,6 +101,9 @@ import { OrderListItemDto, QuotationOrderService } from '../core/services/quotat
                         <td>{{ p.paymentDateUtc | date: 'mediumDate' }}</td>
                         <td class="text-end">₹{{ p.amount | number: '1.2-2' }}</td>
                         <td>{{ p.transactionStatus === 2 ? 'Confirmed' : p.transactionStatus === 4 ? 'Reversed' : 'Pending' }}</td>
+                        <td>
+                          <button mat-stroked-button color="primary" (click)="downloadCustomerReceipt(p.id, p.paymentReferenceNumber)">PDF</button>
+                        </td>
                         @if (isAdmin) {
                           <td>
                             @if (p.transactionStatus === 2) {
@@ -128,6 +132,7 @@ import { OrderListItemDto, QuotationOrderService } from '../core/services/quotat
                     <th class="text-end">Net Payable (₹)</th>
                     <th class="text-end">Paid (₹)</th>
                     <th class="text-end">Pending (₹)</th>
+                    <th>Receipt</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -139,6 +144,9 @@ import { OrderListItemDto, QuotationOrderService } from '../core/services/quotat
                       <td class="text-end">₹{{ ep.netPayableAmount | number: '1.2-2' }}</td>
                       <td class="text-end text-success">₹{{ ep.paidAmount | number: '1.2-2' }}</td>
                       <td class="text-end text-danger">₹{{ ep.pendingAmount | number: '1.2-2' }}</td>
+                      <td>
+                        <button mat-stroked-button color="primary" (click)="downloadEmployeeReceipt(ep.id, ep.paymentReferenceNumber)">PDF</button>
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -207,6 +215,28 @@ export class PaymentsComponent implements OnInit {
         this.loadOrderPayments(orderId);
       },
       error: (err) => this.toast.error(err?.error?.message ?? 'Failed.')
+    });
+  }
+
+  downloadCustomerReceipt(paymentId: string, refNo: string): void {
+    this.ops.downloadCustomerReceiptPdf(paymentId).subscribe((blob) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${refNo}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  downloadEmployeeReceipt(paymentId: string, refNo: string): void {
+    this.ops.downloadEmployeeReceiptPdf(paymentId).subscribe((blob) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${refNo}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
     });
   }
 }
