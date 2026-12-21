@@ -14,7 +14,10 @@ import { BusinessReportDto, OperationsService } from '../core/services/operation
     <div class="smc-card p-4">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <h2 class="smc-brand-heading h4 mb-0">Business & Profit Reports</h2>
-        <button mat-stroked-button color="primary" (click)="exportExcel()">Export Excel</button>
+        <div class="d-flex gap-2">
+          <button mat-stroked-button color="primary" (click)="exportPdf()">Export PDF</button>
+          <button mat-stroked-button color="primary" (click)="exportExcel()">Export Excel</button>
+        </div>
       </div>
 
       <div class="row g-2 align-items-end mb-4">
@@ -96,6 +99,17 @@ export class ReportsComponent implements OnInit {
       const a = document.createElement('a');
       a.href = url;
       a.download = `Business-Report-${this.fromDate}-${this.toDate}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  exportPdf(): void {
+    this.ops.downloadBusinessReportPdf(this.fromDate, this.toDate).subscribe((blob) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Business-Report-${this.fromDate}-${this.toDate}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
     });

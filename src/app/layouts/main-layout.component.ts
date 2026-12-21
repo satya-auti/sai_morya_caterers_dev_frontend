@@ -176,6 +176,7 @@ export class MainLayoutComponent implements OnInit {
     { labelKey: 'inventory', icon: 'inventory_2', route: '/inventory', roles: ['Manager', 'Admin'] },
     { labelKey: 'reports', icon: 'bar_chart', route: '/reports', roles: ['Manager', 'Admin'] },
     { labelKey: 'userManagement', icon: 'manage_accounts', route: '/settings/users', roles: ['Admin'] },
+    { labelKey: 'businessSettings', icon: 'settings', route: '/settings/business', roles: ['Admin'] },
     { labelKey: 'myProfile', icon: 'person', route: '/profile', roles: ['Customer', 'Manager', 'Employee', 'Admin'] }
   ];
 

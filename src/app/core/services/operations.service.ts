@@ -224,6 +224,21 @@ export class OperationsService {
     return this.http.get(`${this.apiUrl}/reports/business/excel`, { params, responseType: 'blob' });
   }
 
+  downloadBusinessReportPdf(fromDate?: string, toDate?: string): Observable<Blob> {
+    let params = new HttpParams();
+    if (fromDate) params = params.set('fromDate', fromDate);
+    if (toDate) params = params.set('toDate', toDate);
+    return this.http.get(`${this.apiUrl}/reports/business/pdf`, { params, responseType: 'blob' });
+  }
+
+  getSettings(): Observable<ApiResponse<{ key: string; value: string; description?: string }[]>> {
+    return this.http.get<ApiResponse<{ key: string; value: string; description?: string }[]>>(`${this.apiUrl}/operations/settings`);
+  }
+
+  saveSettings(settings: { key: string; value: string; description?: string }[]): Observable<ApiResponse<unknown>> {
+    return this.http.put<ApiResponse<unknown>>(`${this.apiUrl}/operations/settings`, { settings });
+  }
+
   getNotifications(): Observable<ApiResponse<NotificationDto[]>> {
     return this.http.get<ApiResponse<NotificationDto[]>>(`${this.apiUrl}/operations/notifications`);
   }

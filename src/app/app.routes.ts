@@ -147,6 +147,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./settings/user-management/user-management.component').then((m) => m.UserManagementComponent)
       },
+      {
+        path: 'settings/business',
+        canActivate: [roleGuard(['Admin'])],
+        loadComponent: () =>
+          import('./settings/business-settings/business-settings.component').then((m) => m.BusinessSettingsComponent)
+      },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' }
     ]
   },
