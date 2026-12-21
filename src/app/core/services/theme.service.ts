@@ -144,6 +144,58 @@ export const APP_THEMES: AppTheme[] = [
     surface: '#ffffff',
     text: '#0d261f',
     sidebarBg: 'linear-gradient(180deg, #065f46 0%, #064e3b 100%)'
+  },
+  {
+    id: 'vibrant-orange-charcoal',
+    name: 'Vibrant Orange & Charcoal',
+    primary: '#ea580c',
+    primaryDark: '#c2410c',
+    primarySoft: '#fff1e8',
+    secondary: '#1f2937',
+    accent: '#facc15',
+    bg: '#fff9f5',
+    surface: '#ffffff',
+    text: '#1f1a17',
+    sidebarBg: 'linear-gradient(180deg, #ea580c 0%, #9a3412 100%)'
+  },
+  {
+    id: 'sunset-orange-navy',
+    name: 'Sunset Orange & Royal Navy',
+    primary: '#d9480f',
+    primaryDark: '#a63408',
+    primarySoft: '#fff0e6',
+    secondary: '#1e3a8a',
+    accent: '#f59e0b',
+    bg: '#fff8f3',
+    surface: '#ffffff',
+    text: '#18181b',
+    sidebarBg: 'linear-gradient(180deg, #d9480f 0%, #1e3a8a 100%)'
+  },
+  {
+    id: 'marigold-orange-teal',
+    name: 'Marigold Orange & Deep Teal',
+    primary: '#e85d04',
+    primaryDark: '#b84700',
+    primarySoft: '#fff2e5',
+    secondary: '#0f4c5c',
+    accent: '#f4b41a',
+    bg: '#fffbf2',
+    surface: '#ffffff',
+    text: '#1c1917',
+    sidebarBg: 'linear-gradient(180deg, #e85d04 0%, #0f4c5c 100%)'
+  },
+  {
+    id: 'tangerine-espresso',
+    name: 'Tangerine & Espresso',
+    primary: '#c2410c',
+    primaryDark: '#7c2d12',
+    primarySoft: '#fdf0e8',
+    secondary: '#431407',
+    accent: '#fbbf24',
+    bg: '#faf6f2',
+    surface: '#ffffff',
+    text: '#23150f',
+    sidebarBg: 'linear-gradient(180deg, #c2410c 0%, #431407 100%)'
   }
 ];
 
