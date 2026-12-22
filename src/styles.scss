@@ -432,3 +432,76 @@ a:focus-visible,
   background-color: #b42318 !important;
   color: #ffffff !important;
 }
+
+/* Status Badges */
+.smc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.smc-badge-primary {
+  background: var(--smc-primary-soft);
+  color: var(--smc-primary);
+}
+
+.smc-badge-info {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.smc-badge-success {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.smc-badge-warning {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.smc-badge-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.smc-badge-muted {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* Filter Toolbar & Empty State */
+.smc-filter-bar {
+  background: #fcfaf7;
+  border: 1px solid var(--smc-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.smc-empty-state {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--smc-text-muted);
+}
+
+.smc-empty-state mat-icon {
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
+  opacity: 0.55;
+  margin-bottom: 8px;
+}
+
+.smc-info-tile {
+  background: #fcfaf7;
+  border: 1px solid var(--smc-border);
+  border-radius: 12px;
+  padding: 14px;
+  height: 100%;
+}

@@ -89,25 +89,28 @@ import { NotificationToastService } from '../../core/services/notification-toast
       </div>
     }
 
-    <div class="smc-card p-3 mb-3">
-      <div class="row g-2 align-items-center">
-        <div class="col-md-5">
-          <mat-form-field appearance="outline" class="w-100 smc-search-field">
-            <mat-label>Search name, email, or mobile</mat-label>
-            <input matInput [value]="searchTerm()" (input)="onSearch($any($event.target).value)" />
-          </mat-form-field>
-        </div>
-        <div class="col-md-3">
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-label>Filter by Role</mat-label>
-            <mat-select [value]="roleFilter()" (selectionChange)="roleFilter.set($event.value); loadUsers()">
-              <mat-option [value]="null">All Roles</mat-option>
-              <mat-option [value]="1">Customer</mat-option>
-              <mat-option [value]="2">Manager</mat-option>
-              <mat-option [value]="3">Employee</mat-option>
-              <mat-option [value]="4">Admin</mat-option>
-            </mat-select>
-          </mat-form-field>
+    <div class="smc-card p-4 mb-3">
+      <div class="smc-filter-bar">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-5">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Search name, email, or mobile</mat-label>
+              <mat-icon matPrefix class="text-muted me-1">search</mat-icon>
+              <input matInput [value]="searchTerm()" (input)="onSearch($any($event.target).value)" />
+            </mat-form-field>
+          </div>
+          <div class="col-md-3">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Filter by Role</mat-label>
+              <mat-select [value]="roleFilter()" (selectionChange)="roleFilter.set($event.value); loadUsers()">
+                <mat-option [value]="null">All Roles</mat-option>
+                <mat-option [value]="1">Customer</mat-option>
+                <mat-option [value]="2">Manager</mat-option>
+                <mat-option [value]="3">Employee</mat-option>
+                <mat-option [value]="4">Admin</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
         </div>
       </div>
 
