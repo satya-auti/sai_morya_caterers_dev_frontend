@@ -24,8 +24,11 @@ export interface RecipeDto {
   foodItemId: string;
   foodItemName: string;
   foodItemMarathiName?: string;
+  recipeName: string;
   standardServingCount: number;
   preparationNotes?: string;
+  isDefault: boolean;
+  isActive: boolean;
   ingredients: {
     id: string;
     ingredientId: string;
@@ -35,6 +38,17 @@ export interface RecipeDto {
     unit: number;
     wastagePercentage: number;
     notes?: string;
+  }[];
+}
+
+export interface OrderDishRecipeOptionDto {
+  foodItemId: string;
+  foodItemName: string;
+  marathiName?: string;
+  variants: {
+    recipeId: string;
+    recipeName: string;
+    isDefault: boolean;
   }[];
 }
 
@@ -154,22 +168,38 @@ export class KiranaService {
     return this.http.post<ApiResponse<IngredientDto>>(`${this.apiUrl}/ingredients`, payload);
   }
 
-  getRecipes(): Observable<ApiResponse<RecipeDto[]>> {
-    return this.http.get<ApiResponse<RecipeDto[]>>(`${this.apiUrl}/recipes`);
+  getRecipes(includeInactive = true): Observable<ApiResponse<RecipeDto[]>> {
+    return this.http.get<ApiResponse<RecipeDto[]>>(`${this.apiUrl}/recipes`, {
+      params: new HttpParams().set('includeInactive', includeInactive)
+    });
   }
 
   saveRecipe(payload: unknown): Observable<ApiResponse<RecipeDto>> {
     return this.http.post<ApiResponse<RecipeDto>>(`${this.apiUrl}/recipes`, payload);
   }
 
+  setRecipeStatus(id: string, isActive: boolean): Observable<ApiResponse<RecipeDto>> {
+    return this.http.patch<ApiResponse<RecipeDto>>(`${this.apiUrl}/recipes/${id}/status`, {}, {
+      params: new HttpParams().set('isActive', isActive)
+    });
+  }
+
   getKiranaByOrder(orderId: string): Observable<ApiResponse<KiranaListDetailDto | null>> {
     return this.http.get<ApiResponse<KiranaListDetailDto | null>>(`${this.apiUrl}/kirana/order/${orderId}`);
   }
 
-  generateKirana(orderId: string, forceOverwrite = false): Observable<ApiResponse<KiranaListDetailDto>> {
+  getOrderRecipeOptions(orderId: string): Observable<ApiResponse<OrderDishRecipeOptionDto[]>> {
+    return this.http.get<ApiResponse<OrderDishRecipeOptionDto[]>>(`${this.apiUrl}/kirana/order/${orderId}/recipe-options`);
+  }
+
+  generateKirana(
+    orderId: string,
+    forceOverwrite = false,
+    selectedRecipes?: Record<string, string>
+  ): Observable<ApiResponse<KiranaListDetailDto>> {
     return this.http.post<ApiResponse<KiranaListDetailDto>>(
       `${this.apiUrl}/kirana/order/${orderId}/generate`,
-      {},
+      { forceOverwrite, selectedRecipes },
       { params: new HttpParams().set('forceOverwrite', forceOverwrite) }
     );
   }

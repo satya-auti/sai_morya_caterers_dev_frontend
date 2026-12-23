@@ -5,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../core/services/auth.service';
 import { MenuService } from '../core/services/menu.service';
@@ -15,16 +16,35 @@ import { NotificationToastService } from '../core/services/notification-toast.se
 @Component({
   selector: 'smc-recipe-management',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatIconModule
+  ],
   template: `
     <div class="smc-card p-4">
-      <h2 class="smc-brand-heading h4 mb-3">Recipe Management</h2>
+      <div class="smc-action-bar mb-3">
+        <div>
+          <h2 class="smc-brand-heading h4 mb-1">Recipe Management</h2>
+          <small class="text-muted">Create multiple recipe variants per dish, edit quantities, or disable unused recipes</small>
+        </div>
+        @if (isAdmin && editingRecipeId()) {
+          <button mat-stroked-button (click)="resetForm()">+ New Recipe Variant</button>
+        }
+      </div>
 
       @if (isAdmin) {
-        <form [formGroup]="form" (ngSubmit)="saveRecipe()" class="border rounded p-3 mb-4 bg-light">
-          <h3 class="h6 fw-semibold mb-3">Configure Food Item Recipe</h3>
-          <div class="row g-2 mb-2">
-            <div class="col-md-5">
+        <form [formGroup]="form" (ngSubmit)="saveRecipe()" class="smc-form-section mb-4">
+          <h3 class="h6 fw-semibold mb-3">
+            {{ editingRecipeId() ? 'Update Recipe' : 'Add Recipe / Variant' }}
+          </h3>
+          <div class="row g-2 align-items-center mb-2">
+            <div class="col-md-4">
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Food Item</mat-label>
                 <mat-select formControlName="foodItemId">
@@ -36,9 +56,19 @@ import { NotificationToastService } from '../core/services/notification-toast.se
             </div>
             <div class="col-md-3">
               <mat-form-field appearance="outline" class="w-100">
-                <mat-label>Standard Serving Count</mat-label>
+                <mat-label>Recipe Variant Name</mat-label>
+                <input matInput formControlName="recipeName" placeholder="e.g. Standard / Special Ghee" />
+              </mat-form-field>
+            </div>
+            <div class="col-md-2">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Serving Count</mat-label>
                 <input matInput type="number" formControlName="standardServingCount" />
               </mat-form-field>
+            </div>
+            <div class="col-md-3 d-flex gap-3">
+              <mat-checkbox formControlName="isDefault">Default</mat-checkbox>
+              <mat-checkbox formControlName="isActive">Active</mat-checkbox>
             </div>
           </div>
 
@@ -88,9 +118,11 @@ import { NotificationToastService } from '../core/services/notification-toast.se
             }
           </div>
 
-          <div class="d-flex gap-2 mt-2">
+          <div class="smc-form-actions">
             <button mat-stroked-button type="button" (click)="addIngredientRow()">+ Add Ingredient</button>
-            <button mat-flat-button class="smc-btn-primary" type="submit">Save Recipe</button>
+            <button mat-flat-button class="smc-btn-primary" type="submit">
+              {{ editingRecipeId() ? 'Update Recipe' : 'Save Recipe' }}
+            </button>
           </div>
         </form>
       }
@@ -98,10 +130,28 @@ import { NotificationToastService } from '../core/services/notification-toast.se
       <div class="row g-3">
         @for (r of recipes(); track r.id) {
           <div class="col-md-6">
-            <div class="border rounded p-3 h-100">
-              <div class="d-flex justify-content-between mb-2">
-                <strong>{{ r.foodItemName }}</strong>
-                <span class="badge bg-secondary">Per {{ r.standardServingCount }} people</span>
+            <div class="smc-info-tile" [class.opacity-50]="!r.isActive">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                  <strong>{{ r.foodItemName }}</strong> — <span style="color: var(--smc-primary);">{{ r.recipeName }}</span>
+                  <div class="d-flex gap-1 mt-1">
+                    <span class="smc-badge smc-badge-info">Per {{ r.standardServingCount }} people</span>
+                    @if (r.isDefault) {
+                      <span class="smc-badge smc-badge-success">Default</span>
+                    }
+                    @if (!r.isActive) {
+                      <span class="smc-badge smc-badge-danger">Disabled</span>
+                    }
+                  </div>
+                </div>
+                @if (isAdmin) {
+                  <div class="smc-btn-group">
+                    <button mat-stroked-button (click)="editRecipe(r)">Edit</button>
+                    <button mat-stroked-button (click)="toggleStatus(r)">
+                      {{ r.isActive ? 'Disable' : 'Enable' }}
+                    </button>
+                  </div>
+                }
               </div>
               <ul class="list-unstyled small mb-0">
                 @for (ri of r.ingredients; track ri.id) {
@@ -129,11 +179,15 @@ export class RecipeManagementComponent implements OnInit {
   readonly recipes = signal<RecipeDto[]>([]);
   readonly ingredients = signal<IngredientDto[]>([]);
   readonly foodItems = signal<FoodItemDto[]>([]);
+  readonly editingRecipeId = signal<string | null>(null);
 
   readonly form = this.fb.nonNullable.group({
     foodItemId: ['', Validators.required],
+    recipeName: ['Standard Recipe', Validators.required],
     standardServingCount: [100, [Validators.required, Validators.min(1)]],
     preparationNotes: [''],
+    isDefault: [true],
+    isActive: [true],
     ingredients: this.fb.array([this.createRow()])
   });
 
@@ -146,18 +200,18 @@ export class RecipeManagementComponent implements OnInit {
   }
 
   load(): void {
-    this.kiranaService.getRecipes().subscribe((r) => r.data && this.recipes.set(r.data));
+    this.kiranaService.getRecipes(true).subscribe((r) => r.data && this.recipes.set(r.data));
     this.kiranaService.getIngredients(1, 100).subscribe((r) => r.data && this.ingredients.set(r.data.items));
     this.menuService.getFoodItems({ pageSize: 100 }).subscribe((r) => r.data && this.foodItems.set(r.data.items));
   }
 
-  createRow() {
+  createRow(ing?: { ingredientId: string; requiredQuantity: number; unit: number; wastagePercentage: number; notes?: string }) {
     return this.fb.nonNullable.group({
-      ingredientId: ['', Validators.required],
-      requiredQuantity: [1, [Validators.required, Validators.min(0.01)]],
-      unit: [1, Validators.required],
-      wastagePercentage: [0],
-      notes: ['']
+      ingredientId: [ing?.ingredientId ?? '', Validators.required],
+      requiredQuantity: [ing?.requiredQuantity ?? 1, [Validators.required, Validators.min(0.01)]],
+      unit: [ing?.unit ?? 1, Validators.required],
+      wastagePercentage: [ing?.wastagePercentage ?? 0],
+      notes: [ing?.notes ?? '']
     });
   }
 
@@ -165,14 +219,58 @@ export class RecipeManagementComponent implements OnInit {
     this.ingredientsArray.push(this.createRow());
   }
 
+  editRecipe(r: RecipeDto): void {
+    this.editingRecipeId.set(r.id);
+    this.form.patchValue({
+      foodItemId: r.foodItemId,
+      recipeName: r.recipeName,
+      standardServingCount: r.standardServingCount,
+      preparationNotes: r.preparationNotes ?? '',
+      isDefault: r.isDefault,
+      isActive: r.isActive
+    });
+    this.ingredientsArray.clear();
+    r.ingredients.forEach((ri) => this.ingredientsArray.push(this.createRow(ri)));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  resetForm(): void {
+    this.editingRecipeId.set(null);
+    this.form.reset({
+      foodItemId: '',
+      recipeName: 'Standard Recipe',
+      standardServingCount: 100,
+      preparationNotes: '',
+      isDefault: true,
+      isActive: true
+    });
+    this.ingredientsArray.clear();
+    this.ingredientsArray.push(this.createRow());
+  }
+
   saveRecipe(): void {
     if (this.form.invalid) return;
-    this.kiranaService.saveRecipe(this.form.getRawValue()).subscribe({
+    const payload = {
+      recipeId: this.editingRecipeId(),
+      ...this.form.getRawValue()
+    };
+    this.kiranaService.saveRecipe(payload).subscribe({
       next: () => {
-        this.toast.success('Recipe saved.');
+        this.toast.success(this.editingRecipeId() ? 'Recipe updated.' : 'Recipe saved.');
+        this.resetForm();
         this.load();
       },
       error: (err) => this.toast.error(err?.error?.message ?? 'Failed.')
+    });
+  }
+
+  toggleStatus(r: RecipeDto): void {
+    this.kiranaService.setRecipeStatus(r.id, !r.isActive).subscribe({
+      next: (res) => {
+        this.toast.success(res.message);
+        this.load();
+      },
+      error: (err) => this.toast.error(err?.error?.message ?? 'Failed to update status.')
     });
   }
 }

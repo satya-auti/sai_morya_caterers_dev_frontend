@@ -11,6 +11,7 @@ import {
   KiranaListDetailDto,
   KiranaListItemDto,
   KiranaService,
+  OrderDishRecipeOptionDto,
   UNIT_LABELS
 } from '../core/services/kirana.service';
 
@@ -47,6 +48,33 @@ import {
           }
         </div>
       </div>
+
+      @if (dishOptions().length > 0) {
+        <div class="smc-form-section mb-3">
+          <div class="fw-semibold small mb-2" style="color: var(--smc-primary);">
+            Select Recipe Variant per Dish (for Kirana Calculation)
+          </div>
+          <div class="row g-2">
+            @for (dish of dishOptions(); track dish.foodItemId) {
+              @if (dish.variants.length > 0) {
+                <div class="col-md-4">
+                  <label class="form-label small fw-medium mb-1">
+                    {{ dish.foodItemName }} @if (dish.marathiName) { ({{ dish.marathiName }}) }
+                  </label>
+                  <select
+                    class="form-select form-select-sm"
+                    [ngModel]="selectedRecipes()[dish.foodItemId]"
+                    (ngModelChange)="selectRecipe(dish.foodItemId, $event)">
+                    @for (v of dish.variants; track v.recipeId) {
+                      <option [ngValue]="v.recipeId">{{ v.recipeName }} {{ v.isDefault ? '(Default)' : '' }}</option>
+                    }
+                  </select>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      }
 
       @if (!kirana()) {
         <div class="alert alert-info mb-0">
@@ -158,6 +186,8 @@ export class KiranaListComponent implements OnInit {
   readonly unitLabels = UNIT_LABELS;
   readonly statusEntries = Object.entries(KIRANA_STATUS_LABELS);
   readonly kirana = signal<KiranaListDetailDto | null>(null);
+  readonly dishOptions = signal<OrderDishRecipeOptionDto[]>([]);
+  readonly selectedRecipes = signal<Record<string, string>>({});
   readonly searchText = signal('');
   readonly categoryFilter = signal<number | null>(null);
 
@@ -178,10 +208,25 @@ export class KiranaListComponent implements OnInit {
 
   ngOnInit(): void {
     this.service.getKiranaByOrder(this.orderId()).subscribe((res) => this.kirana.set(res.data));
+    this.service.getOrderRecipeOptions(this.orderId()).subscribe((res) => {
+      if (res.data) {
+        this.dishOptions.set(res.data);
+        const defaults: Record<string, string> = {};
+        for (const d of res.data) {
+          const def = d.variants.find((v) => v.isDefault) ?? d.variants[0];
+          if (def) defaults[d.foodItemId] = def.recipeId;
+        }
+        this.selectedRecipes.set(defaults);
+      }
+    });
+  }
+
+  selectRecipe(foodItemId: string, recipeId: string): void {
+    this.selectedRecipes.update((curr) => ({ ...curr, [foodItemId]: recipeId }));
   }
 
   generate(forceOverwrite: boolean): void {
-    this.service.generateKirana(this.orderId(), forceOverwrite).subscribe({
+    this.service.generateKirana(this.orderId(), forceOverwrite, this.selectedRecipes()).subscribe({
       next: (res) => {
         this.kirana.set(res.data);
         this.toast.success(res.message);
